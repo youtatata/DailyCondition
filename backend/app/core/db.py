@@ -1,8 +1,10 @@
-"""DB 接続（SQLAlchemy エンジン）。"""
+"""DB 接続（SQLAlchemy エンジン・セッション）。"""
 
+from collections.abc import Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
 
@@ -19,3 +21,14 @@ def get_engine() -> Engine:
         max_overflow=MAX_OVERFLOW,
         pool_pre_ping=True,  # スリープ復帰後などに切れた接続を自動で張り直す
     )
+
+
+@lru_cache
+def _get_session_factory() -> sessionmaker[Session]:
+    return sessionmaker(bind=get_engine(), expire_on_commit=False)
+
+
+def get_db() -> Iterator[Session]:
+    """リクエストごとに DB セッションを渡す（FastAPI の依存性注入で使う）。"""
+    with _get_session_factory()() as session:
+        yield session

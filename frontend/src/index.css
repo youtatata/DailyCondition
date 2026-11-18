@@ -5,8 +5,11 @@
   --color-surface: #ffffff;
   --color-border: #e4e7eb;
   --color-primary: #2f8f83;
+  --color-primary-text: #ffffff;
   --color-success: #2f8f5b;
   --color-error: #c0392b;
+  --radius: 12px;
+  --tab-bar-height: 56px;
 
   font-family: system-ui, 'Hiragino Sans', 'Noto Sans JP', 'Segoe UI', sans-serif;
   font-size: 16px;
@@ -30,5 +33,157 @@ body {
 #root {
   max-width: 480px;
   margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.4rem;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+
+/* ===== 共通部品 ===== */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
   padding: 16px;
+}
+
+.status-text {
+  color: var(--color-text-sub);
+}
+
+.error-text {
+  color: var(--color-error);
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  min-height: 48px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-primary {
+  width: 100%;
+  border: none;
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  font-weight: bold;
+}
+
+.button-secondary {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* ===== フォーム ===== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.field input {
+  font-size: 16px; /* iOS で入力時に拡大されないよう 16px 以上にする */
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox input {
+  width: 20px;
+  height: 20px;
+}
+
+.notice {
+  font-size: 0.85rem;
+  color: var(--color-text-sub);
+  background: var(--color-bg);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.notice p,
+.notice ul {
+  margin: 0;
+}
+
+.notice ul {
+  padding-left: 1.2em;
+}
+
+/* ===== ログイン・登録画面 ===== */
+.auth-page {
+  padding: 32px 16px;
+}
+
+.app-title {
+  text-align: center;
+  color: var(--color-primary);
+  margin-bottom: 24px;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* ===== ログイン後のレイアウト ===== */
+.app-content {
+  padding: 16px 16px calc(var(--tab-bar-height) + 16px);
+}
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: var(--tab-bar-height);
+  display: flex;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-sub);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.tab-item.active {
+  color: var(--color-primary);
+  font-weight: bold;
 }
