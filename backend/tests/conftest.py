@@ -1,7 +1,7 @@
 """テスト共通設定。
 
 .env が無くてもテストが動くよう、必須の環境変数にダミー値を入れる
-（アプリの読み込み前に設定する必要があるため、ここで行う）。
+（アプリの読み込み前に設定する必要があるため、import より先に行う）。
 """
 
 import os
@@ -9,3 +9,75 @@ import os
 os.environ.setdefault("DATABASE_URL", "postgresql://user:pass@localhost:5432/test")
 os.environ.setdefault("SUPABASE_URL", "https://example.supabase.co")
 os.environ.setdefault("CORS_ORIGINS", "http://localhost:5173")
+
+import time  # noqa: E402
+from collections.abc import Callable, Iterator  # noqa: E402
+from dataclasses import dataclass  # noqa: E402
+from typing import Any  # noqa: E402
+from uuid import UUID  # noqa: E402
+
+import jwt  # noqa: E402
+import pytest  # noqa: E402
+from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.core.security import get_jwks_client  # noqa: E402
+from app.main import app  # noqa: E402
+
+TEST_USER_ID = UUID("11111111-1111-1111-1111-111111111111")
+TEST_ISSUER = f"{os.environ['SUPABASE_URL'].rstrip('/')}/auth/v1"
+TEST_KEY_ID = "test-key"
+TOKEN_LIFETIME_SECONDS = 3600
+
+
+@dataclass
+class _SigningKey:
+    key: Any
+
+
+class FakeJwksClient:
+    """Supabase の公開鍵取得の代わりに、テスト用の公開鍵を返す。"""
+
+    def __init__(self, public_key: Any) -> None:
+        self._public_key = public_key
+
+    def get_signing_key_from_jwt(self, token: str) -> _SigningKey:
+        jwt.get_unverified_header(token)  # 形式が不正なトークンは本物と同様に例外にする
+        return _SigningKey(self._public_key)
+
+
+@pytest.fixture(scope="session")
+def private_key() -> ec.EllipticCurvePrivateKey:
+    return ec.generate_private_key(ec.SECP256R1())
+
+
+@pytest.fixture
+def make_token(private_key: ec.EllipticCurvePrivateKey) -> Callable[..., str]:
+    """テスト用のアクセストークンを作る。引数で任意のクレームを上書きできる。"""
+
+    def _make(signing_key: ec.EllipticCurvePrivateKey | None = None, **overrides: Any) -> str:
+        now = int(time.time())
+        payload: dict[str, Any] = {
+            "sub": str(TEST_USER_ID),
+            "aud": "authenticated",
+            "iss": TEST_ISSUER,
+            "iat": now,
+            "exp": now + TOKEN_LIFETIME_SECONDS,
+            "role": "authenticated",
+        }
+        payload.update(overrides)
+        return jwt.encode(
+            payload,
+            signing_key or private_key,
+            algorithm="ES256",
+            headers={"kid": TEST_KEY_ID},
+        )
+
+    return _make
+
+
+@pytest.fixture
+def client(private_key: ec.EllipticCurvePrivateKey) -> Iterator[TestClient]:
+    app.dependency_overrides[get_jwks_client] = lambda: FakeJwksClient(private_key.public_key())
+    yield TestClient(app)
+    app.dependency_overrides.clear()

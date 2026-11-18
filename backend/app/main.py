@@ -3,7 +3,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.router import api_router
 from app.core.config import get_settings
+from app.core.errors import register_error_handlers
 
 ALLOWED_METHODS = ["GET", "POST", "PUT", "DELETE"]
 ALLOWED_HEADERS = ["Authorization", "Content-Type"]
@@ -16,6 +18,8 @@ app.add_middleware(
     allow_methods=ALLOWED_METHODS,
     allow_headers=ALLOWED_HEADERS,
 )
+register_error_handlers(app)
+app.include_router(api_router)
 
 
 @app.get("/health")
