@@ -342,4 +342,5 @@ create policy "ai_analyses_owner_select" on public.ai_analyses
 | updated_at の更新 | トリガーは使わず、更新時にアプリ（SQLAlchemy）で設定する（仕組みを増やさないため） | 工程7 |
 | バックエンドの接続ロール | postgresロールで接続するためRLSを経由しない。専用ロールの作成はMVPでは行わない | - |
 | 退会時の削除 | Supabase Auth の管理APIでユーザーを削除すると、CASCADEで全データが削除される | 工程11 |
+| Data API の権限 | 開発用プロジェクトでは、新規テーブルに `anon` / `authenticated` への権限が自動付与されない（公開キーでのアクセスは RLS 以前に permission denied となる。2026-11-18 確認）。FastAPI 経由のみの設計のため権限付与は行わない。RLS は権限が付与された場合の防御層として維持する | 確認済み |
 | 失敗したAI呼び出し | 回数に数えないため、失敗を繰り返すとAPIを複数回呼べる。限定公開のため許容する | - |

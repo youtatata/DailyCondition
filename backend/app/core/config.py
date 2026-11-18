@@ -1,0 +1,32 @@
+"""環境変数から設定を読み込む。"""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Supabase が発行する接続文字列の形式と、SQLAlchemy + psycopg 3 が要求する形式
+_POSTGRES_SCHEME = "postgresql://"
+_SQLALCHEMY_SCHEME = "postgresql+psycopg://"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    database_url: str
+    supabase_url: str
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def sqlalchemy_database_url(self) -> str:
+        if self.database_url.startswith(_POSTGRES_SCHEME):
+            return _SQLALCHEMY_SCHEME + self.database_url.removeprefix(_POSTGRES_SCHEME)
+        return self.database_url
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]  # 値は環境変数から読み込む
