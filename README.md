@@ -85,3 +85,40 @@ cd frontend && npm run build && npm run lint
 
 各ディレクトリの `.env.example` を参照。`.env` は Git 管理外。
 Supabase の Secret Key はバックエンドでのみ使用し、フロントエンドには設定しない。
+
+## デプロイ
+
+どちらも GitHub の `main` ブランチへのプッシュで自動デプロイされる。
+
+### バックエンド（Render / Web Service）
+
+| 項目 | 値 |
+|---|---|
+| Root Directory | `backend` |
+| Runtime | Python 3（バージョンは `backend/.python-version` で指定） |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/health` |
+
+環境変数：`DATABASE_URL` / `SUPABASE_URL` / `CORS_ORIGINS`（Vercel の URL。末尾のスラッシュなし）
+
+### フロントエンド（Vercel）
+
+| 項目 | 値 |
+|---|---|
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+
+環境変数：`VITE_API_BASE_URL`（Render の URL）/ `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+- `VITE_` で始まる環境変数はビルド時に埋め込まれるため、変更後は再デプロイが必要
+- `frontend/vercel.json` で全パスを `index.html` に向け、画面の再読み込みで 404 にならないようにしている
+
+### Supabase
+
+Authentication > URL Configuration の Site URL に Vercel の URL を設定する。
+
+### 注意
+
+- Render は一定時間アクセスがないと停止し、次のアクセス時の起動に数十秒かかる
+- Supabase は 7 日間アクセスがないとプロジェクトが一時停止する
