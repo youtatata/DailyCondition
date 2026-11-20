@@ -1,11 +1,16 @@
 """テスト共通設定。
 
-.env が無くてもテストが動くよう、必須の環境変数にダミー値を入れる
+backend/.env があれば読み込む（DB を使うテストは開発用 DB に接続する）。
+.env が無くても DB を使わないテストは動くよう、必須の環境変数にダミー値を入れる
 （アプリの読み込み前に設定する必要があるため、import より先に行う）。
 """
 
 import os
+from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 os.environ.setdefault("DATABASE_URL", "postgresql://user:pass@localhost:5432/test")
 os.environ.setdefault("SUPABASE_URL", "https://example.supabase.co")
 os.environ.setdefault("CORS_ORIGINS", "http://localhost:5173")

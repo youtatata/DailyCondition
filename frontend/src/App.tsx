@@ -3,6 +3,9 @@ import { AppLayout } from './components/AppLayout'
 import { GuestOnly, RequireAuth } from './features/auth/RequireAuth'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { RecordDetailPage } from './pages/RecordDetailPage'
+import { RecordEditPage } from './pages/RecordEditPage'
+import { RecordNewPage } from './pages/RecordNewPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { SignupPage } from './pages/SignupPage'
 
@@ -31,6 +34,9 @@ const router = createBrowserRouter([
     ),
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/records/new', element: <RecordNewPage /> },
+      { path: '/records/:id', element: <RecordDetailPage /> },
+      { path: '/records/:id/edit', element: <RecordEditPage /> },
       { path: '/settings', element: <SettingsPage /> },
     ],
   },
