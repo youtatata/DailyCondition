@@ -28,6 +28,38 @@ export function todayJst(): string {
   return dateFormat.format(new Date())
 }
 
+const MONTHS_PER_YEAR = 12
+const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
+
+/** 今月（日本時間、YYYY-MM） */
+export function currentMonthJst(): string {
+  return monthOf(todayJst())
+}
+
+/** 日付（YYYY-MM-DD）の月（YYYY-MM） */
+export function monthOf(date: string): string {
+  return date.slice(0, 'YYYY-MM'.length)
+}
+
+export function isValidMonth(value: string): boolean {
+  return MONTH_PATTERN.test(value)
+}
+
+/** 月（YYYY-MM）を delta か月ずらす（例：shiftMonth('2026-01', -1) → '2025-12'） */
+export function shiftMonth(month: string, delta: number): string {
+  const [year, monthNumber] = month.split('-').map(Number)
+  const index = year * MONTHS_PER_YEAR + (monthNumber - 1) + delta
+  const newYear = Math.floor(index / MONTHS_PER_YEAR)
+  const newMonth = (index % MONTHS_PER_YEAR) + 1
+  return `${newYear}-${String(newMonth).padStart(2, '0')}`
+}
+
+/** 月の表示（例：2026年11月） */
+export function formatMonth(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number)
+  return `${year}年${monthNumber}月`
+}
+
 /** 日時を <input type="datetime-local"> の値（日本時間の YYYY-MM-DDTHH:mm）に変換する */
 export function toDateTimeInputValue(value: Date | string = new Date()): string {
   return dateTimeFormat.format(new Date(value)).replace(' ', 'T')

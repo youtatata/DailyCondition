@@ -14,6 +14,7 @@ type SymptomList = components['schemas']['SymptomListOut']
 const recordKeys = {
   all: ['records'] as const,
   byDate: (date: string) => ['records', 'date', date] as const,
+  byMonth: (month: string) => ['records', 'month', month] as const,
   detail: (id: string) => ['records', 'detail', id] as const,
 }
 
@@ -31,6 +32,15 @@ export function useRecordsByDate(date: string) {
   return useQuery({
     queryKey: recordKeys.byDate(date),
     queryFn: () => apiGet<RecordList>(`/api/v1/records?date=${date}`),
+    select: (data) => data.items,
+  })
+}
+
+/** 月単位の記録（記録日時の昇順） */
+export function useRecordsByMonth(month: string) {
+  return useQuery({
+    queryKey: recordKeys.byMonth(month),
+    queryFn: () => apiGet<RecordList>(`/api/v1/records?month=${month}`),
     select: (data) => data.items,
   })
 }
