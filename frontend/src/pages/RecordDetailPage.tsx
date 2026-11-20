@@ -9,7 +9,7 @@ import {
   SEVERITY_OPTIONS,
   SLEEP_QUALITY_OPTIONS,
 } from '../features/records/options'
-import { formatDate, formatTime } from '../lib/datetime'
+import { formatDate, formatTime, monthOf } from '../lib/datetime'
 
 const EMPTY_VALUE = '—'
 
@@ -34,8 +34,9 @@ export function RecordDetailPage() {
 
   function handleDelete() {
     if (!window.confirm('この記録を削除しますか？（元に戻せません）')) return
-    // 履歴画面（S05）は工程8で作るため、それまではホームへ戻る
-    deleteRecord.mutate(undefined, { onSuccess: () => navigate('/', { replace: true }) })
+    // 削除後は、削除した記録の月の履歴画面（S05）へ戻る（企画書 4-2）
+    const historyPath = `/history?month=${monthOf(data.record_date)}`
+    deleteRecord.mutate(undefined, { onSuccess: () => navigate(historyPath, { replace: true }) })
   }
 
   return (

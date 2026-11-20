@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { GuestOnly, RequireAuth } from './features/auth/RequireAuth'
+import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RecordDetailPage } from './pages/RecordDetailPage'
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
     ),
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/history', element: <HistoryPage /> },
       { path: '/records/new', element: <RecordNewPage /> },
       { path: '/records/:id', element: <RecordDetailPage /> },
       { path: '/records/:id/edit', element: <RecordEditPage /> },

@@ -4,6 +4,7 @@ import { ServerWakeNotice } from './ServerWakeNotice'
 /** 画面下部のタブ。機能の追加に合わせて項目を増やす（企画書 4-2）。 */
 const TABS = [
   { to: '/', label: 'ホーム' },
+  { to: '/history', label: '履歴' },
   { to: '/settings', label: '設定' },
 ] as const
 
