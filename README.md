@@ -81,6 +81,20 @@ cd backend && .venv/Scripts/python -m pytest
 cd frontend && npm run build && npm run lint
 ```
 
+- 記録 API のテスト（`tests/test_records.py`）は開発用 DB に接続する。事前に Supabase へテスト用ユーザー `test1@example.com` / `test2@example.com` を登録しておく（アプリの新規登録画面から登録できる）
+- 各テストはトランザクション内で実行して最後に取り消すため、DB にデータは残らない
+- DB に接続できない、またはテスト用ユーザーがいない場合、これらのテストはスキップされる
+
+## API の型の生成
+
+フロントエンドの API の型（`frontend/src/lib/apiSchema.ts`）は、バックエンドの API 仕様から自動生成する。
+API の入出力を変更したら、次の手順で生成し直す。
+
+```bash
+cd backend && .venv/Scripts/python -m scripts.export_openapi   # frontend/openapi.json を更新
+cd ../frontend && npm run gen:api                              # apiSchema.ts を更新
+```
+
 ## 環境変数
 
 各ディレクトリの `.env.example` を参照。`.env` は Git 管理外。
