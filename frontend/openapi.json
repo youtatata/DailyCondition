@@ -298,6 +298,56 @@
         }
       }
     },
+    "/api/v1/stats": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "Get Stats",
+        "operationId": "get_stats_api_v1_stats_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "集計期間（今日を含む直近N日）。7 または 30",
+              "default": 7,
+              "title": "Days"
+            },
+            "description": "集計期間（今日を含む直近N日）。7 または 30"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -324,6 +374,86 @@
   },
   "components": {
     "schemas": {
+      "DailyStat": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "record_count": {
+            "type": "integer",
+            "title": "Record Count"
+          },
+          "overall_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Avg"
+          },
+          "fatigue_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fatigue Avg"
+          },
+          "mood_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood Avg"
+          },
+          "sleep_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Hours"
+          },
+          "sleep_quality": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Quality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "record_count",
+          "overall_avg",
+          "fatigue_avg",
+          "mood_avg",
+          "sleep_hours",
+          "sleep_quality"
+        ],
+        "title": "DailyStat",
+        "description": "1日分の集計。記録がない日は値がすべて null（グラフで欠けている日を表すため）。"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -336,6 +466,26 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Period": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "Period"
       },
       "RecordInput": {
         "properties": {
@@ -629,6 +779,62 @@
           "note"
         ],
         "title": "RecordSymptomOut"
+      },
+      "StatsOut": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "recorded_days": {
+            "type": "integer",
+            "title": "Recorded Days"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/DailyStat"
+            },
+            "type": "array",
+            "title": "Daily"
+          },
+          "symptoms": {
+            "items": {
+              "$ref": "#/components/schemas/SymptomCount"
+            },
+            "type": "array",
+            "title": "Symptoms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "recorded_days",
+          "daily",
+          "symptoms"
+        ],
+        "title": "StatsOut"
+      },
+      "SymptomCount": {
+        "properties": {
+          "symptom_id": {
+            "type": "integer",
+            "title": "Symptom Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symptom_id",
+          "name",
+          "count"
+        ],
+        "title": "SymptomCount"
       },
       "SymptomListOut": {
         "properties": {

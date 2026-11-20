@@ -80,6 +80,12 @@ export function formatTime(value: string): string {
   return timeFormat.format(new Date(value))
 }
 
+/** グラフの目盛り用の短い日付表示（例：11/20） */
+export function formatShortDate(date: string): string {
+  const [, month, day] = date.split('-').map(Number)
+  return `${month}/${day}`
+}
+
 /** 日付の表示（例：11月20日（金）） */
 export function formatDate(date: string): string {
   const [year, month, day] = date.split('-').map(Number)

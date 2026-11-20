@@ -25,13 +25,20 @@ import jwt  # noqa: E402
 import pytest  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from helpers import ApiUser  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+from sqlalchemy.exc import OperationalError  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
 
+from app.core.db import get_db, get_engine  # noqa: E402
 from app.core.security import get_jwks_client  # noqa: E402
 from app.main import app  # noqa: E402
 
 TEST_USER_ID = UUID("11111111-1111-1111-1111-111111111111")
 TEST_ISSUER = f"{os.environ['SUPABASE_URL'].rstrip('/')}/auth/v1"
 TEST_KEY_ID = "test-key"
+# DB を使うテストで使う、Supabase に登録済みのテスト用ユーザー（README「テスト・チェック」）
+TEST_USER_EMAILS = ("test1@example.com", "test2@example.com")
 TOKEN_LIFETIME_SECONDS = 3600
 
 
@@ -86,3 +93,58 @@ def client(private_key: ec.EllipticCurvePrivateKey) -> Iterator[TestClient]:
     app.dependency_overrides[get_jwks_client] = lambda: FakeJwksClient(private_key.public_key())
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+# ========== DB を使うテスト ==========
+# 各テストはトランザクション内で実行し、最後に取り消すため、DB にデータは残らない。
+# DB に接続できない、またはテスト用ユーザーがいない場合はスキップする。
+
+@pytest.fixture(scope="session")
+def user_ids() -> tuple[UUID, UUID]:
+    try:
+        with get_engine().connect() as connection:
+            rows = connection.execute(
+                text("select email, id from auth.users where email = any(:emails)"),
+                {"emails": list(TEST_USER_EMAILS)},
+            ).all()
+    except OperationalError:
+        pytest.skip("開発用 DB に接続できないため、DB を使うテストをスキップします")
+    ids = {email: user_id for email, user_id in rows}
+    if len(ids) != len(TEST_USER_EMAILS):
+        pytest.skip(f"テスト用ユーザー {TEST_USER_EMAILS} が Supabase に登録されていません")
+    return ids[TEST_USER_EMAILS[0]], ids[TEST_USER_EMAILS[1]]
+
+
+@pytest.fixture
+def db_session() -> Iterator[Session]:
+    """テストごとにトランザクションを開始し、終了時に取り消す。"""
+    with get_engine().connect() as connection:
+        transaction = connection.begin()
+        # API 内の commit はセーブポイントの確定になり、外側のトランザクションは取り消せる
+        session = Session(
+            bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False
+        )
+        app.dependency_overrides[get_db] = lambda: session
+        yield session
+        session.close()
+        transaction.rollback()
+
+
+@pytest.fixture
+def alice(
+    client: TestClient,
+    make_token: Callable[..., str],
+    user_ids: tuple[UUID, UUID],
+    db_session: Session,
+) -> ApiUser:
+    return ApiUser(client, make_token(sub=str(user_ids[0])))
+
+
+@pytest.fixture
+def bob(
+    client: TestClient,
+    make_token: Callable[..., str],
+    user_ids: tuple[UUID, UUID],
+    db_session: Session,
+) -> ApiUser:
+    return ApiUser(client, make_token(sub=str(user_ids[1])))

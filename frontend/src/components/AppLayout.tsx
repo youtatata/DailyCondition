@@ -5,6 +5,7 @@ import { ServerWakeNotice } from './ServerWakeNotice'
 const TABS = [
   { to: '/', label: 'ホーム' },
   { to: '/history', label: '履歴' },
+  { to: '/stats', label: 'グラフ' },
   { to: '/settings', label: '設定' },
 ] as const
 
