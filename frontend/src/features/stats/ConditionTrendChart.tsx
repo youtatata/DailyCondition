@@ -43,7 +43,7 @@ function formatTooltip(value: unknown, _name: unknown, item: { dataKey?: unknown
   return formatValue(value)
 }
 
-/** 体調推移（折れ線）。記録のない日は線を途切れさせる */
+/** 体調推移（折れ線）。記録のない日をまたいで、前後の記録を線でつなぐ */
 export function ConditionTrendChart({ daily }: { daily: DailyStat[] }) {
   const data: ChartRow[] = daily.map((day) => ({
     ...day,
@@ -64,18 +64,12 @@ export function ConditionTrendChart({ daily }: { daily: DailyStat[] }) {
         <Tooltip labelFormatter={(label) => formatDate(String(label))} formatter={formatTooltip} />
         <Legend />
         <Line
-          dataKey={OVERALL_KEY}
-          name="総合"
-          stroke={CHART_COLORS.overall}
-          strokeWidth={LINE_WIDTH}
-          dot={{ r: DOT_RADIUS }}
-        />
-        <Line
           dataKey="fatigue_avg"
           name="疲労度"
           stroke={CHART_COLORS.fatigue}
           strokeWidth={LINE_WIDTH}
           dot={{ r: DOT_RADIUS }}
+          connectNulls
         />
         <Line
           dataKey="mood_avg"
@@ -83,6 +77,16 @@ export function ConditionTrendChart({ daily }: { daily: DailyStat[] }) {
           stroke={CHART_COLORS.mood}
           strokeWidth={LINE_WIDTH}
           dot={{ r: DOT_RADIUS }}
+          connectNulls
+        />
+        {/* 総合は最後に描いて一番手前に表示する（同じ高さの点に隠れないように） */}
+        <Line
+          dataKey={OVERALL_KEY}
+          name="総合"
+          stroke={CHART_COLORS.overall}
+          strokeWidth={LINE_WIDTH}
+          dot={{ r: DOT_RADIUS }}
+          connectNulls
         />
       </LineChart>
     </ResponsiveContainer>
