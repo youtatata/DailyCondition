@@ -6,9 +6,12 @@ export const CHART_COLORS = {
   overall: '#2f8f83',
   fatigue: '#d9822b',
   mood: '#3b7dd8',
-  normal: '#b8c2cc',
+  // 睡眠と体調の棒の色（その日の体調）
+  good: '#3b7dd8',
+  normal: '#2f8f83',
   bad: '#e07a5f',
-  symptom: '#2f8f83',
+  // 「良い」の緑と区別するため、他のグラフで使っていない紫系にする
+  symptom: '#8a6fbf',
   grid: '#e4e7eb',
   text: '#616e7c',
 } as const

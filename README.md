@@ -85,6 +85,22 @@ cd frontend && npm run build && npm run lint
 - 各テストはトランザクション内で実行して最後に取り消すため、DB にデータは残らない
 - DB に接続できない、またはテスト用ユーザーがいない場合、これらのテストはスキップされる
 
+## バックエンドのライブラリの追加・更新
+
+本番と開発環境でライブラリの版をそろえるため、間接的に使われるものも含めて `requirements.txt` で版を固定している。
+
+| ファイル | 内容 |
+|---|---|
+| `backend/requirements.in` | 直接使うライブラリ。追加・更新するときはここを編集する |
+| `backend/requirements.txt` | 自動生成（手で編集しない）。全ライブラリの版を固定した一覧。Render はこのファイルでインストールする |
+
+```bash
+cd backend
+# requirements.in を編集してから、一覧を作り直す（Windows・Linux の両方に対応した一覧になる）
+.venv/Scripts/uv pip compile requirements.in --universal --python-version 3.12 -o requirements.txt
+.venv/Scripts/pip install -r requirements-dev.txt   # 開発環境にも反映する
+```
+
 ## API の型の生成
 
 フロントエンドの API の型（`frontend/src/lib/apiSchema.ts`）は、バックエンドの API 仕様から自動生成する。

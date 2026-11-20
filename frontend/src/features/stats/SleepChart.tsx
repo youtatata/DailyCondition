@@ -16,7 +16,7 @@ const BAD_BELOW = 1.5
 const GOOD_FROM = 2.5
 
 const LEVELS = {
-  good: { label: '良い', color: CHART_COLORS.overall },
+  good: { label: '良い', color: CHART_COLORS.good },
   normal: { label: '普通', color: CHART_COLORS.normal },
   bad: { label: '悪い', color: CHART_COLORS.bad },
 } satisfies Record<string, OverallLevel>
