@@ -36,6 +36,11 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/history', element: <HistoryPage /> },
+      {
+        path: '/stats',
+        // グラフのライブラリは大きいため、グラフ画面を開いたときに読み込む
+        lazy: async () => ({ Component: (await import('./pages/StatsPage')).StatsPage }),
+      },
       { path: '/records/new', element: <RecordNewPage /> },
       { path: '/records/:id', element: <RecordDetailPage /> },
       { path: '/records/:id/edit', element: <RecordEditPage /> },

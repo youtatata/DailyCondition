@@ -1,101 +1,17 @@
-"""記録 API のテスト。開発用 DB に接続する。
+"""記録 API のテスト。開発用 DB に接続する（alice / bob フィクスチャは conftest.py）。"""
 
-- テスト用ユーザー（test1@example.com / test2@example.com）を Supabase に登録しておく必要がある
-- 各テストはトランザクション内で実行し、最後に取り消すため、DB にデータは残らない
-- DB に接続できない、またはテスト用ユーザーがいない場合はスキップする
-"""
-
-from collections.abc import Callable, Iterator
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import uuid4
 
-import httpx
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import text
-from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
+from helpers import ApiUser
 
 from app.api.v1.records import DAILY_RECORD_LIMIT
-from app.core.db import get_db, get_engine
-from app.main import app
 
-TEST_USER_EMAILS = ("test1@example.com", "test2@example.com")
 # 実際の記録と重ならないよう、テストでは2001年の日付を使う
 DAY = "2001-01-01"
 NEXT_DAY = "2001-01-02"
 MONTH = "2001-01"
-
-
-@pytest.fixture(scope="module")
-def user_ids() -> tuple[UUID, UUID]:
-    try:
-        with get_engine().connect() as connection:
-            rows = connection.execute(
-                text("select email, id from auth.users where email = any(:emails)"),
-                {"emails": list(TEST_USER_EMAILS)},
-            ).all()
-    except OperationalError:
-        pytest.skip("開発用 DB に接続できないため、DB を使うテストをスキップします")
-    ids = {email: user_id for email, user_id in rows}
-    if len(ids) != len(TEST_USER_EMAILS):
-        pytest.skip(f"テスト用ユーザー {TEST_USER_EMAILS} が Supabase に登録されていません")
-    return ids[TEST_USER_EMAILS[0]], ids[TEST_USER_EMAILS[1]]
-
-
-@pytest.fixture
-def db_session() -> Iterator[Session]:
-    """テストごとにトランザクションを開始し、終了時に取り消す。"""
-    with get_engine().connect() as connection:
-        transaction = connection.begin()
-        # API 内の commit はセーブポイントの確定になり、外側のトランザクションは取り消せる
-        session = Session(
-            bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False
-        )
-        app.dependency_overrides[get_db] = lambda: session
-        yield session
-        session.close()
-        transaction.rollback()
-
-
-class ApiUser:
-    """指定したユーザーとして API を呼ぶ。"""
-
-    def __init__(self, client: TestClient, token: str) -> None:
-        self._client = client
-        self._headers = {"Authorization": f"Bearer {token}"}
-
-    def get(self, path: str, **params: str) -> httpx.Response:
-        return self._client.get(path, params=params, headers=self._headers)
-
-    def post(self, path: str, body: dict[str, Any]) -> httpx.Response:
-        return self._client.post(path, json=body, headers=self._headers)
-
-    def put(self, path: str, body: dict[str, Any]) -> httpx.Response:
-        return self._client.put(path, json=body, headers=self._headers)
-
-    def delete(self, path: str) -> httpx.Response:
-        return self._client.delete(path, headers=self._headers)
-
-
-@pytest.fixture
-def alice(
-    client: TestClient,
-    make_token: Callable[..., str],
-    user_ids: tuple[UUID, UUID],
-    db_session: Session,
-) -> ApiUser:
-    return ApiUser(client, make_token(sub=str(user_ids[0])))
-
-
-@pytest.fixture
-def bob(
-    client: TestClient,
-    make_token: Callable[..., str],
-    user_ids: tuple[UUID, UUID],
-    db_session: Session,
-) -> ApiUser:
-    return ApiUser(client, make_token(sub=str(user_ids[1])))
 
 
 def _payload(recorded_at: str = f"{DAY}T08:30:00+09:00", **overrides: Any) -> dict[str, Any]:
