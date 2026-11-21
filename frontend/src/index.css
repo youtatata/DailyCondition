@@ -178,7 +178,8 @@ button:disabled {
 
 /* ===== ログイン後のレイアウト ===== */
 .app-content {
-  padding: 16px 16px calc(var(--tab-bar-height) + 16px);
+  padding: calc(16px + env(safe-area-inset-top)) 16px
+    calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 16px);
 }
 
 .tab-bar {
@@ -188,7 +189,8 @@ button:disabled {
   transform: translateX(-50%);
   width: 100%;
   max-width: 480px;
-  height: var(--tab-bar-height);
+  /* iPhone の下部の操作バーに重ならないよう、余白の分だけ高くする */
+  height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
   display: flex;
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
@@ -197,6 +199,7 @@ button:disabled {
 
 .tab-item {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -550,4 +553,45 @@ h3 {
   margin: 6px 0 0;
   font-size: 0.85rem;
   color: var(--color-text-sub);
+}
+
+/* ===== 戻るボタン ===== */
+.back-button {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 12px 0 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+}
+
+/* ===== 設定・利用上の注意 ===== */
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-card h2,
+.settings-card p {
+  margin: 0;
+}
+
+.privacy-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.privacy-page h1 {
+  margin: 0;
+}
+
+.privacy-page p {
+  margin: 0 0 8px;
+}
+
+.privacy-page ul {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
 }

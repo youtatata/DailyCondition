@@ -50,14 +50,21 @@ export function SignupPage() {
           />
         </label>
 
-        {/* 正式な「利用上の注意・プライバシー」ページはフェーズ4で作成する */}
         <div className="notice">
           <p>ご利用の前にご確認ください。</p>
           <ul>
             <li>本サービスは体調の記録・振り返りを目的としたもので、医療的な診断は行いません。</li>
             <li>記録した内容はクラウド上に保存されます。</li>
             <li>AI分析を実行した場合のみ、記録の集計値を外部のAIサービスへ送信します。</li>
+            <li>開発者（管理者）は保存されたデータを閲覧できる立場にあります。</li>
           </ul>
+          <p>
+            詳しくは
+            <Link to="/privacy" target="_blank" rel="noreferrer">
+              利用上の注意・プライバシー
+            </Link>
+            をご確認ください。
+          </p>
         </div>
         <label className="checkbox">
           <input

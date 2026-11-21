@@ -31,7 +31,7 @@ DailyCondition/
 
 - Node.js 22 以上
 - Python 3.12
-- Supabase のプロジェクト（開発用）
+- Supabase のプロジェクト
 
 ### 1. Supabase
 
@@ -58,7 +58,7 @@ cp .env.example .env                   # 値を設定する
 .venv/Scripts/uvicorn app.main:app --reload --port 8000
 ```
 
-- API ドキュメント：http://localhost:8000/docs
+- API ドキュメント：http://localhost:8000/docs（`.env` に `ENABLE_API_DOCS=true` を設定したときのみ。本番では公開しない）
 
 ### 3. フロントエンド
 
@@ -81,7 +81,7 @@ cd backend && .venv/Scripts/python -m pytest
 cd frontend && npm run build && npm run lint
 ```
 
-- 記録 API のテスト（`tests/test_records.py`）は開発用 DB に接続する。事前に Supabase へテスト用ユーザー `test1@example.com` / `test2@example.com` を登録しておく（アプリの新規登録画面から登録できる）
+- 記録・集計・AI分析の API テストは Supabase の DB に接続する（Gemini と Supabase の管理 API は偽物に置き換える）。事前に Supabase へテスト用ユーザー `test1@example.com` / `test2@example.com` を登録しておく（アプリの新規登録画面から登録できる）
 - 各テストはトランザクション内で実行して最後に取り消すため、DB にデータは残らない
 - DB に接続できない、またはテスト用ユーザーがいない場合、これらのテストはスキップされる
 
@@ -130,7 +130,9 @@ Supabase の Secret Key はバックエンドでのみ使用し、フロント�
 | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | Health Check Path | `/health` |
 
-環境変数：`DATABASE_URL` / `SUPABASE_URL` / `CORS_ORIGINS`（Vercel の URL。末尾のスラッシュなし） / `GEMINI_API_KEY`（未設定の場合、AI分析のみ利用不可）
+環境変数：`DATABASE_URL` / `SUPABASE_URL` / `CORS_ORIGINS`（Vercel の URL。末尾のスラッシュなし） / `GEMINI_API_KEY`（未設定の場合、AI分析のみ利用不可） / `SUPABASE_SECRET_KEY`（未設定の場合、退会のみ失敗する）
+
+`ENABLE_API_DOCS` は本番では設定しない。
 
 ### フロントエンド（Vercel）
 
@@ -147,6 +149,21 @@ Supabase の Secret Key はバックエンドでのみ使用し、フロント�
 ### Supabase
 
 Authentication > URL Configuration の Site URL に Vercel の URL を設定する。
+
+### DB の運用
+
+限定公開の間は Supabase を1プロジェクトで運用しており、マイグレーションは利用者のデータに直接適用される。
+
+- 動作確認はテスト用アカウントと架空のデータだけで行う
+- テスト用アカウントには長いランダムなパスワードを設定する
+- **DB の構造を変更する前に、必ずバックアップを取る**（出力先は Git 管理外の `docs/archive/`）
+
+```bash
+# プロジェクト直下で実行する
+npx supabase@3.2.0 db dump --remote -f docs/archive/backup_schema.sql
+npx supabase@3.2.0 db dump --remote --data-only -f docs/archive/backup_data.sql
+npx supabase@3.2.0 db push --remote
+```
 
 ### 注意
 

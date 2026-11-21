@@ -5,6 +5,7 @@ import { AnalysisPage } from './pages/AnalysisPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { RecordDetailPage } from './pages/RecordDetailPage'
 import { RecordEditPage } from './pages/RecordEditPage'
 import { RecordNewPage } from './pages/RecordNewPage'
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
       </GuestOnly>
     ),
   },
+  { path: '/privacy', element: <PrivacyPage /> },
   {
     element: (
       <RequireAuth>
