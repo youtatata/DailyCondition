@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     database_url: str
     supabase_url: str
     cors_origins: str = "http://localhost:5173"
+    # 未設定でもアプリは起動する（AI分析だけが「利用できません」になる）
+    gemini_api_key: str | None = None
 
     @property
     def cors_origin_list(self) -> list[str]:

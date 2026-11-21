@@ -130,7 +130,7 @@ Supabase の Secret Key はバックエンドでのみ使用し、フロント�
 | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | Health Check Path | `/health` |
 
-環境変数：`DATABASE_URL` / `SUPABASE_URL` / `CORS_ORIGINS`（Vercel の URL。末尾のスラッシュなし）
+環境変数：`DATABASE_URL` / `SUPABASE_URL` / `CORS_ORIGINS`（Vercel の URL。末尾のスラッシュなし） / `GEMINI_API_KEY`（未設定の場合、AI分析のみ利用不可）
 
 ### フロントエンド（Vercel）
 

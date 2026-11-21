@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { GuestOnly, RequireAuth } from './features/auth/RequireAuth'
+import { AnalysisPage } from './pages/AnalysisPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -41,6 +42,7 @@ const router = createBrowserRouter([
         // グラフのライブラリは大きいため、グラフ画面を開いたときに読み込む
         lazy: async () => ({ Component: (await import('./pages/StatsPage')).StatsPage }),
       },
+      { path: '/analysis', element: <AnalysisPage /> },
       { path: '/records/new', element: <RecordNewPage /> },
       { path: '/records/:id', element: <RecordDetailPage /> },
       { path: '/records/:id/edit', element: <RecordEditPage /> },
