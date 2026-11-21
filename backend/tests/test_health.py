@@ -35,3 +35,19 @@ def test_api_docs_are_closed_by_default(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.delenv("ENABLE_API_DOCS", raising=False)
 
     assert Settings(database_url="x", supabase_url="y", _env_file=None).enable_api_docs is False
+
+
+def test_settings_repr_hides_secrets() -> None:
+    """テストの失敗表示やログに、機密情報の値を出さない。"""
+    from app.core.config import Settings
+
+    fake_secrets = ["fake-database-url", "fake-gemini-key", "fake-supabase-secret"]
+    settings = Settings(
+        database_url=fake_secrets[0],
+        supabase_url="y",
+        gemini_api_key=fake_secrets[1],
+        supabase_secret_key=fake_secrets[2],
+        _env_file=None,
+    )
+
+    assert not any(secret in repr(settings) for secret in fake_secrets)
