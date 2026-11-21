@@ -6,6 +6,7 @@ const TABS = [
   { to: '/', label: 'ホーム' },
   { to: '/history', label: '履歴' },
   { to: '/stats', label: 'グラフ' },
+  { to: '/analysis', label: 'AI' },
   { to: '/settings', label: '設定' },
 ] as const
 

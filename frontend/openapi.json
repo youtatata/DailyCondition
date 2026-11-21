@@ -348,6 +348,78 @@
         }
       }
     },
+    "/api/v1/analysis": {
+      "get": {
+        "tags": [
+          "analysis"
+        ],
+        "summary": "Get Analysis Status",
+        "description": "最新の結果・今日の実行可否・AI へ送信する内容を返す。",
+        "operationId": "get_analysis_status_api_v1_analysis_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisStatusOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "analysis"
+        ],
+        "summary": "Run Analysis",
+        "description": "同意を受けて AI分析を実行し、結果を保存する。失敗時は保存せず回数にも数えない。",
+        "operationId": "run_analysis_api_v1_analysis_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -374,6 +446,142 @@
   },
   "components": {
     "schemas": {
+      "AnalysisOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "findings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "period_start",
+          "period_end",
+          "summary",
+          "findings",
+          "suggestion",
+          "created_at"
+        ],
+        "title": "AnalysisOut"
+      },
+      "AnalysisPayload": {
+        "properties": {
+          "current_period": {
+            "$ref": "#/components/schemas/PayloadPeriod"
+          },
+          "previous_period": {
+            "$ref": "#/components/schemas/PayloadPeriod"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_period",
+          "previous_period"
+        ],
+        "title": "AnalysisPayload"
+      },
+      "AnalysisRequest": {
+        "properties": {
+          "consent": {
+            "type": "boolean",
+            "title": "Consent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "consent"
+        ],
+        "title": "AnalysisRequest"
+      },
+      "AnalysisStatusOut": {
+        "properties": {
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_run": {
+            "type": "boolean",
+            "title": "Can Run"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ALREADY_RUN_TODAY",
+                  "INSUFFICIENT_DATA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "recorded_days": {
+            "type": "integer",
+            "title": "Recorded Days"
+          },
+          "payload_preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "latest",
+          "can_run",
+          "reason",
+          "recorded_days",
+          "payload_preview"
+        ],
+        "title": "AnalysisStatusOut"
+      },
       "DailyStat": {
         "properties": {
           "date": {
@@ -466,6 +674,116 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "PayloadDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "overall_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Avg"
+          },
+          "fatigue_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fatigue Avg"
+          },
+          "mood_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood Avg"
+          },
+          "sleep_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Hours"
+          },
+          "sleep_quality": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Quality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "overall_avg",
+          "fatigue_avg",
+          "mood_avg",
+          "sleep_hours",
+          "sleep_quality"
+        ],
+        "title": "PayloadDay"
+      },
+      "PayloadPeriod": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/PayloadDay"
+            },
+            "type": "array",
+            "title": "Daily"
+          },
+          "symptom_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Symptom Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "daily",
+          "symptom_counts"
+        ],
+        "title": "PayloadPeriod"
       },
       "Period": {
         "properties": {
