@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router'
+import { BackButton } from '../components/BackButton'
 import { useDeleteRecord, useRecord, useSymptoms } from '../features/records/api'
 import {
   DURATION_OPTIONS,
@@ -41,6 +42,7 @@ export function RecordDetailPage() {
 
   return (
     <section className="page">
+      <BackButton fallback={`/history?month=${monthOf(data.record_date)}`} />
       <h1>
         {formatDate(data.record_date)} {formatTime(data.recorded_at)}
       </h1>

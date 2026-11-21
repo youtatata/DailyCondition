@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { BackButton } from '../components/BackButton'
 import { useCreateRecord, useRecordsByDate, useSymptoms } from '../features/records/api'
 import { emptyFormState, recordDateOf } from '../features/records/formState'
 import { RecordForm } from '../features/records/RecordForm'
@@ -22,6 +23,7 @@ export function RecordNewPage() {
 
   return (
     <section className="page">
+      <BackButton fallback="/" />
       <h1>記録する</h1>
       <RecordForm
         initialState={initialState}
@@ -30,7 +32,7 @@ export function RecordNewPage() {
         submitLabel="保存する"
         isSubmitting={createRecord.isPending}
         submitError={createRecord.error}
-        onSubmit={(input) => createRecord.mutate(input, { onSuccess: () => navigate('/') })}
+        onSubmit={(input) => createRecord.mutate(input, { onSuccess: () => navigate('/', { replace: true }) })}
       />
     </section>
   )

@@ -10,11 +10,21 @@ from app.core.errors import register_error_handlers
 ALLOWED_METHODS = ["GET", "POST", "PUT", "DELETE"]
 ALLOWED_HEADERS = ["Authorization", "Content-Type"]
 
-app = FastAPI(title="Daily Condition API", version="0.1.0")
+_settings = get_settings()
+_docs_enabled = _settings.enable_api_docs
+
+app = FastAPI(
+    title="Daily Condition API",
+    version="1.0.0",
+    # 本番では API の一覧を公開しない
+    docs_url="/docs" if _docs_enabled else None,
+    redoc_url="/redoc" if _docs_enabled else None,
+    openapi_url="/openapi.json" if _docs_enabled else None,
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=get_settings().cors_origin_list,
+    allow_origins=_settings.cors_origin_list,
     allow_methods=ALLOWED_METHODS,
     allow_headers=ALLOWED_HEADERS,
 )

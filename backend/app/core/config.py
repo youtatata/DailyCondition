@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     # 未設定でもアプリは起動する（AI分析だけが「利用できません」になる）
     gemini_api_key: str | None = None
+    # 退会処理でのみ使う。未設定でもアプリは起動する（退会だけが失敗する）
+    supabase_secret_key: str | None = None
+    # API ドキュメント（/docs）は、開発環境で明示したときだけ公開する
+    enable_api_docs: bool = False
 
     @property
     def cors_origin_list(self) -> list[str]:
