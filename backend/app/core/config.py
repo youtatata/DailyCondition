@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = Field(default=None, repr=False)
     # 退会処理でのみ使う。未設定でもアプリは起動する（退会だけが失敗する）
     supabase_secret_key: str | None = Field(default=None, repr=False)
+    # 定期実行の API でのみ使う。未設定の場合、その API は 404 を返す
+    keepalive_token: str | None = Field(default=None, repr=False)
     # API ドキュメント（/docs）は、開発環境で明示したときだけ公開する
     enable_api_docs: bool = False
 

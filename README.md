@@ -130,7 +130,7 @@ Supabase の Secret Key はバックエンドでのみ使用し、フロント�
 | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | Health Check Path | `/health` |
 
-環境変数：`DATABASE_URL` / `SUPABASE_URL` / `CORS_ORIGINS`（Vercel の URL。末尾のスラッシュなし） / `GEMINI_API_KEY`（未設定の場合、AI分析のみ利用不可） / `SUPABASE_SECRET_KEY`（未設定の場合、退会のみ失敗する）
+環境変数：`DATABASE_URL` / `SUPABASE_URL` / `CORS_ORIGINS`（Vercel の URL。末尾のスラッシュなし） / `GEMINI_API_KEY`（未設定の場合、AI分析のみ利用不可） / `SUPABASE_SECRET_KEY`（未設定の場合、退会のみ失敗する） / `KEEPALIVE_TOKEN`（下記「Supabase の休止対策」で使用）
 
 `ENABLE_API_DOCS` は本番では設定しない。
 
@@ -165,7 +165,20 @@ npx supabase@3.2.0 db dump --remote --data-only -f docs/archive/backup_data.sql
 npx supabase@3.2.0 db push --remote
 ```
 
+### Supabase の休止対策
+
+GitHub Actions（`.github/workflows/keepalive.yml`）が月・木の朝に本番 API を呼び、DB の症状マスタを1件読む。利用者のデータは読まない。
+
+| 設定場所 | 名前 | 値 |
+|---|---|---|
+| Render の Environment | `KEEPALIVE_TOKEN` | ランダムな合言葉 |
+| GitHub > Settings > Secrets and variables > Actions > Secrets | `KEEPALIVE_TOKEN` | Render と同じ値 |
+| 同じ画面の Variables | `API_BASE_URL` | Render の URL（末尾のスラッシュなし） |
+
+- 動作確認は GitHub の Actions タブで `Supabase keepalive` を選び、Run workflow から手動実行する
+- リポジトリを Public にすると、60 日間更新がない場合に定期実行が自動で無効になる
+
 ### 注意
 
 - Render は一定時間アクセスがないと停止し、次のアクセス時の起動に数十秒かかる
-- Supabase は 7 日間アクセスがないとプロジェクトが一時停止する
+- Supabase は 7 日間アクセスがないとプロジェクトが一時停止する（上記の定期実行で防ぐ）

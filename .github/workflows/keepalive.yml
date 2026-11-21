@@ -1,0 +1,28 @@
+# Supabase 無料プランの自動休止を防ぐため、本番 API 経由で DB を定期的に読む
+name: Supabase keepalive
+
+on:
+  schedule:
+    # 月・木の 6:17（JST）。cron は UTC で指定する。混雑しやすい毎時0分を避ける
+    - cron: "17 21 * * 0,3"
+  workflow_dispatch: # GitHub の画面から手動で実行できるようにする
+
+permissions: {}
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Call keepalive API
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          KEEPALIVE_TOKEN: ${{ secrets.KEEPALIVE_TOKEN }}
+        # Render の無料プランは起動に時間がかかるため、長めに待って再試行する
+        run: |
+          curl --fail --silent --show-error \
+            --max-time 90 --retry 3 --retry-delay 20 --retry-all-errors \
+            --request POST \
+            --header "X-Keepalive-Token: ${KEEPALIVE_TOKEN}" \
+            --output /dev/null \
+            "${API_BASE_URL}/internal/keepalive"
