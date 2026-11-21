@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Supabase が発行する接続文字列の形式と、SQLAlchemy + psycopg 3 が要求する形式
@@ -12,13 +13,14 @@ _SQLALCHEMY_SCHEME = "postgresql+psycopg://"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    database_url: str
+    # 機密情報は repr=False にして、ログやテストの失敗表示に値を出さない
+    database_url: str = Field(repr=False)
     supabase_url: str
     cors_origins: str = "http://localhost:5173"
     # 未設定でもアプリは起動する（AI分析だけが「利用できません」になる）
-    gemini_api_key: str | None = None
+    gemini_api_key: str | None = Field(default=None, repr=False)
     # 退会処理でのみ使う。未設定でもアプリは起動する（退会だけが失敗する）
-    supabase_secret_key: str | None = None
+    supabase_secret_key: str | None = Field(default=None, repr=False)
     # API ドキュメント（/docs）は、開発環境で明示したときだけ公開する
     enable_api_docs: bool = False
 
