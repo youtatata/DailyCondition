@@ -1,30 +1,9 @@
 import { Link } from 'react-router'
-import { useAnalysisStatus, useRunAnalysis, type Analysis } from '../features/analysis/api'
+import { AnalysisResult } from '../features/analysis/AnalysisResult'
+import { useAnalysisStatus, useRunAnalysis } from '../features/analysis/api'
 import { PayloadPreview } from '../features/analysis/PayloadPreview'
-import { formatDate, formatShortDate, formatTime } from '../lib/datetime'
 
 const MIN_RECORDED_DAYS = 3
-
-function AnalysisResult({ analysis }: { analysis: Analysis }) {
-  return (
-    <div className="card analysis-result">
-      <h2>最新の分析結果</h2>
-      <p className="status-text">
-        {formatDate(analysis.period_end)} {formatTime(analysis.created_at)} 実行（対象：
-        {formatShortDate(analysis.period_start)}〜{formatShortDate(analysis.period_end)}）
-      </p>
-      <p>{analysis.summary}</p>
-      <h3>気づき</h3>
-      <ul>
-        {analysis.findings.map((finding) => (
-          <li key={finding}>{finding}</li>
-        ))}
-      </ul>
-      <h3>来週に向けて</h3>
-      <p>{analysis.suggestion}</p>
-    </div>
-  )
-}
 
 /** S08 AI分析。送信内容を確認して同意したときだけ実行する（1日1回） */
 export function AnalysisPage() {
@@ -62,13 +41,10 @@ export function AnalysisPage() {
       {data?.can_run && data.payload_preview && (
         <div className="card analysis-consent">
           <h2>AIへ送信する内容</h2>
-          <PayloadPreview
-            current={data.payload_preview.current_period}
-            previous={data.payload_preview.previous_period}
-          />
+          <PayloadPreview payload={data.payload_preview} />
           <div className="notice">
             <ul>
-              <li>上の集計値だけを外部のAIサービス（Google Gemini）へ送信します。</li>
+              <li>上の内容だけを外部のAIサービス（Google Gemini）へ送信します。</li>
               <li>メモ、症状の内容メモ、メールアドレスは送信しません。</li>
               <li>
                 送信内容はサービス改善に利用され、AIサービスの担当者が内容を確認する場合があります。

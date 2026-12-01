@@ -40,11 +40,22 @@ def _record(day: int, symptom_id: int | None = None) -> ConditionRecord:
     )
 
 
+def _suggestion(**overrides: Any) -> dict[str, Any]:
+    value = {
+        "category": "睡眠",
+        "reason": "睡眠7時間以上の日は疲労度が低い傾向があります。",
+        "action": "いつもより30分早く布団に入ってみましょう。",
+        "timing": "平日の夜",
+    }
+    return {**value, **overrides}
+
+
 def _output(**overrides: Any) -> str:
     value: dict[str, Any] = {
+        "headline": "穏やかな曇り空の一週間",
         "summary": "全体として安定した傾向が見られます。",
         "findings": ["気分は安定しています。", "疲労度は横ばいです。", "睡眠時間は一定です。"],
-        "suggestion": "来週も同じ時間に休むことを意識してみましょう。",
+        "suggestions": [_suggestion(), _suggestion(category="休息"), _suggestion(category="気分転換")],
     }
     value.update(overrides)
     return json.dumps(value, ensure_ascii=False)
@@ -75,7 +86,10 @@ def test_payload_contains_only_aggregates() -> None:
 
 
 def test_valid_output_is_accepted() -> None:
-    assert len(parse_ai_output(_output()).findings) == 3
+    output = parse_ai_output(_output())
+
+    assert len(output.findings) == 3
+    assert len(output.suggestions) == 3
 
 
 @pytest.mark.parametrize(
@@ -90,6 +104,10 @@ def test_valid_output_is_accepted() -> None:
         pytest.param(_output(summary=""), id="empty-summary"),
         pytest.param(_output(summary="あ" * 301), id="long-summary"),
         pytest.param(_output(extra="x"), id="extra-field"),
+        pytest.param(_output(headline=""), id="empty-headline"),
+        pytest.param(_output(suggestions=[_suggestion()]), id="too-few-suggestions"),
+        pytest.param(_output(suggestions=[_suggestion(action=" ")] * 3), id="blank-action"),
+        pytest.param(_output(suggestions=[_suggestion(category="食事")] * 3), id="bad-category"),
     ],
 )
 def test_invalid_output_is_rejected(text: str | None) -> None:
@@ -102,8 +120,12 @@ def test_invalid_output_is_rejected(text: str | None) -> None:
     [
         pytest.param({"summary": "片頭痛の傾向があります。"}, id="disease-name"),
         pytest.param({"summary": "これは不眠症です。"}, id="assertion"),
-        pytest.param({"suggestion": "痛み止めの薬を飲みましょう。"}, id="medicine"),
-        pytest.param({"suggestion": "治療を受けましょう。"}, id="treatment"),
+        pytest.param({"headline": "風邪に注意の一週間"}, id="headline"),
+        pytest.param(
+            {"suggestions": [_suggestion(action="痛み止めの薬を飲みましょう。")] * 3}, id="medicine"
+        ),
+        pytest.param({"suggestions": [_suggestion(reason="治療が必要です。")] * 3}, id="treatment"),
+        pytest.param({"suggestions": [_suggestion(timing="サプリの後")] * 3}, id="supplement"),
         pytest.param(
             {"findings": ["睡眠不足が原因です。", "気分は安定。", "疲労は横ばい。"]},
             id="causal-assertion",

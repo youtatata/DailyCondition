@@ -166,11 +166,17 @@ erDiagram
 
 ```json
 {
+  "headline": "1週間を表すひとこと",
+  "weather": { "first": "曇り", "second": "晴れ" },
   "summary": "全体の要約（1〜2文）",
   "findings": ["気づき1", "気づき2", "気づき3"],
-  "suggestion": "来週に向けた一般的な提案（1文）"
+  "suggestions": [
+    { "category": "睡眠", "reason": "根拠", "action": "やること", "timing": "いつ" }
+  ]
 }
 ```
+
+- 以前の形式（`summary`・`findings`・`suggestion` のみ）の結果も残っており、そのまま表示する
 
 ---
 

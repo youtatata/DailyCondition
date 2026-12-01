@@ -14,7 +14,8 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 REQUEST_TIMEOUT_MS = 30_000
 # 回数制限を消費しないよう、失敗しても自動では再試行しない
 MAX_ATTEMPTS = 1
-TEMPERATURE = 0.3
+# 毎回似た文章にならないよう、ある程度の幅を持たせる
+TEMPERATURE = 0.7
 MAX_OUTPUT_TOKENS = 4096
 
 AnalysisGenerator = Callable[[AnalysisPayload], AiOutput]

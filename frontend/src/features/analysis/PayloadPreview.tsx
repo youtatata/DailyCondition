@@ -1,5 +1,6 @@
 import { formatShortDate } from '../../lib/datetime'
-import type { PayloadPeriod } from './api'
+import type { AnalysisPayload, PayloadPeriod } from './api'
+import { weatherLabel } from './weather'
 
 const NO_VALUE = '—'
 
@@ -55,18 +56,29 @@ function PeriodTable({ title, period }: { title: string; period: PayloadPeriod }
   )
 }
 
-/** AI へ送信する内容を、そのまま表で確認できるようにする（企画書 3-5） */
-export function PayloadPreview({
-  current,
-  previous,
-}: {
-  current: PayloadPeriod
-  previous: PayloadPeriod
-}) {
+function PayloadList({ title, items }: { title: string; items: string[] }) {
+  if (items.length === 0) return null
+  return (
+    <div className="payload-period">
+      <h3>{title}</h3>
+      <ul className="payload-list">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** AI へ送信する内容を、そのまま確認できるようにする（企画書 3-5） */
+export function PayloadPreview({ payload }: { payload: AnalysisPayload }) {
   return (
     <>
-      <PeriodTable title="直近7日間" period={current} />
-      <PeriodTable title="その前の7日間" period={previous} />
+      <PeriodTable title="直近7日間" period={payload.current_period} />
+      <PeriodTable title="その前の7日間" period={payload.previous_period} />
+      <PayloadList title="体調天気" items={payload.weather ? [weatherLabel(payload.weather)] : []} />
+      <PayloadList title="比較結果" items={payload.insights} />
+      <PayloadList title="前回の提案の種類" items={payload.previous_advice_categories} />
     </>
   )
 }

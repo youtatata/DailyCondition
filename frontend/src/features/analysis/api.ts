@@ -4,6 +4,9 @@ import type { components } from '../../lib/apiSchema'
 
 export type Analysis = components['schemas']['AnalysisOut']
 export type AnalysisStatus = components['schemas']['AnalysisStatusOut']
+export type AnalysisPayload = components['schemas']['AnalysisPayload']
+export type Suggestion = components['schemas']['Suggestion']
+export type Weather = components['schemas']['Weather']
 export type PayloadPeriod = components['schemas']['PayloadPeriod']
 
 // キーが 'records' から始まるため、記録を変更すると送信内容も取得し直される

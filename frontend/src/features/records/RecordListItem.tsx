@@ -37,6 +37,7 @@ export function RecordListItem({ record, symptoms }: Props) {
             {' / '}疲労：{labelOf(FATIGUE_OPTIONS, record.fatigue)}
             {' / '}気分：{labelOf(MOOD_OPTIONS, record.mood)}
           </span>
+          {record.sleep_hours != null && <span>睡眠：{record.sleep_hours}時間</span>}
           {symptomNames && <span className="record-symptoms">症状：{symptomNames}</span>}
         </span>
       </Link>

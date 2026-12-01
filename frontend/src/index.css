@@ -470,10 +470,105 @@ button:disabled {
   margin-bottom: 8px;
 }
 
-/* グラフをタップしたときに出る枠線を消す */
+/* グラフを押したときに出る枠線を消す（Recharts の内側の要素が選択状態になるため、すべて対象にする） */
 .chart-card .recharts-wrapper,
-.chart-card svg:focus {
+.chart-card .recharts-wrapper *:focus {
   outline: none;
+}
+
+/* 体調推移（3つの折れ線） */
+.measure-chart h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
+.measure-chart small {
+  font-weight: normal;
+  color: var(--color-text-sub);
+}
+
+/* 体調推移（色のマス目） */
+.heatmap {
+  --tile-height: 28px;
+  --tile-gap: 2px;
+
+  display: flex;
+  gap: 8px;
+}
+
+.heatmap-names {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+  font-size: 0.8rem;
+  line-height: var(--tile-height);
+  white-space: nowrap;
+}
+
+.heatmap-days {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.heatmap-day {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--tile-gap);
+  min-width: 0;
+  min-height: 0;
+  padding: 0 1px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.heatmap-day.is-selected {
+  background: var(--color-primary-soft);
+}
+
+.heatmap-tile {
+  height: var(--tile-height);
+  border-radius: 3px;
+}
+
+.heatmap-tile.is-empty,
+.heatmap-legend-empty {
+  border: 1px dashed var(--color-border);
+}
+
+.heatmap-date {
+  height: 1.6em;
+  font-size: 0.7rem;
+  color: var(--color-text-sub);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-sub);
+}
+
+.heatmap-legend-empty {
+  margin-left: 12px;
+}
+
+.heatmap-detail {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  word-break: keep-all;
 }
 
 /* グラフの下の凡例（色の説明） */
@@ -513,6 +608,79 @@ h3 {
 
 .analysis-result ul {
   padding-left: 1.2em;
+}
+
+.weather {
+  margin: 8px 0 12px;
+  padding: 12px;
+  text-align: center;
+  background: var(--color-primary-soft);
+  border-radius: 8px;
+}
+
+.weather .weather-icons {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.3;
+}
+
+.weather .weather-label {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.weather .weather-headline {
+  margin: 4px 0 0;
+  font-weight: bold;
+}
+
+.suggestion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  padding: 12px;
+  background: var(--color-bg);
+  border-radius: 8px;
+}
+
+.suggestion-category {
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  background: var(--color-primary-soft);
+  border-radius: 999px;
+}
+
+.suggestion .suggestion-action {
+  margin: 6px 0;
+  font-weight: bold;
+}
+
+.suggestion dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.suggestion dt {
+  color: var(--color-text-sub);
+}
+
+.suggestion dd {
+  margin: 0;
+}
+
+.payload-list {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 0.85rem;
 }
 
 .analysis-consent {

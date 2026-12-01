@@ -148,9 +148,12 @@
 | id | string (uuid) | |
 | period_start | string (date) | 分析対象（直近7日）の開始日 |
 | period_end | string (date) | 分析対象の終了日 |
+| headline | string \| null | 1週間を表すひとこと |
+| weather | object \| null | 体調天気。`first`・`second` は `晴れ` / `曇り` / `雨` |
 | summary | string | 全体の要約 |
 | findings | string[] | 気づき（3〜5件） |
-| suggestion | string | 来週に向けた提案 |
+| suggestions | object[] | 提案3件（`category`・`reason`・`action`・`timing`）。以前の形式では空 |
+| suggestion | string \| null | 以前の形式の提案（新しい結果では null） |
 | created_at | string (datetime) | 実行日時 |
 
 ---
@@ -361,9 +364,14 @@ AI分析画面の表示用。最新の結果・今日の実行可否・AIへ送�
     "end": "2026-11-08",
     "daily": [],
     "symptom_counts": {}
-  }
+  },
+  "weather": { "first": "曇り", "second": "晴れ" },
+  "insights": ["疲労度の平均は、睡眠7時間以上の日（5日）が2.4、睡眠7時間未満の日（4日）が4.0"],
+  "previous_advice_categories": ["睡眠", "休息", "気分転換"]
 }
 ```
+
+- `insights` は Python で計算した文。比較する日数や差が足りない項目は含めない
 
 - 記録がない日は `daily` に含めない（送信量の削減）
 - **含めない情報**：自由記述、症状の内容メモ、ユーザーID、メールアドレス、記録の時刻
