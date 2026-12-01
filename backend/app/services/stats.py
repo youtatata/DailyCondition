@@ -21,10 +21,11 @@ def period_ending(today: date, days: int) -> Period:
     return Period(start=today - timedelta(days=days - 1), end=today)
 
 
-def _average(values: Sequence[int]) -> float | None:
+def average(values: Sequence[float]) -> float | None:
     if not values:
         return None
-    mean = Decimal(sum(values)) / Decimal(len(values))
+    # float の誤差で四捨五入がずれないよう、文字列を経由して Decimal にする
+    mean = sum(Decimal(str(value)) for value in values) / Decimal(len(values))
     return float(mean.quantize(AVERAGE_PRECISION, rounding=ROUND_HALF_UP))
 
 
@@ -44,9 +45,9 @@ def _daily_stat(day: date, records: Sequence[ConditionRecord]) -> DailyStat:
     return DailyStat(
         date=day,
         record_count=len(ordered),
-        overall_avg=_average([record.overall for record in ordered]),
-        fatigue_avg=_average([record.fatigue for record in ordered]),
-        mood_avg=_average([record.mood for record in ordered]),
+        overall_avg=average([record.overall for record in ordered]),
+        fatigue_avg=average([record.fatigue for record in ordered]),
+        mood_avg=average([record.mood for record in ordered]),
         sleep_hours=_first_entered(ordered, lambda record: record.sleep_hours),
         sleep_quality=_first_entered(ordered, lambda record: record.sleep_quality),
     )

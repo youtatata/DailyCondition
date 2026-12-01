@@ -8,13 +8,22 @@ export const CHART_COLORS = {
   mood: '#3b7dd8',
   // 睡眠と体調の棒の色（その日の体調）
   good: '#3b7dd8',
-  normal: '#2f8f83',
+  normal: '#c3cbd4',
   bad: '#e07a5f',
   // 「良い」の緑と区別するため、他のグラフで使っていない紫系にする
   symptom: '#8a6fbf',
   grid: '#e4e7eb',
   text: '#616e7c',
 } as const
+
+/** マス目の色（つらい → 良い）。つらい日を強調しすぎないよう、オレンジは淡くする */
+export const TILE_COLORS = [
+  '#e9957d',
+  '#f5cbbd',
+  CHART_COLORS.normal,
+  '#a3c3ee',
+  CHART_COLORS.good,
+] as const
 
 export const CHART_HEIGHT = 240
 export const AXIS_WIDTH = 32

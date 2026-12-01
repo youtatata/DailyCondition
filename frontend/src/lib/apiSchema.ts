@@ -172,12 +172,17 @@ export interface components {
              * Format: date
              */
             period_end: string;
+            /** Headline */
+            headline: string | null;
+            weather: components["schemas"]["Weather"] | null;
             /** Summary */
             summary: string;
             /** Findings */
             findings: string[];
+            /** Suggestions */
+            suggestions: components["schemas"]["Suggestion"][];
             /** Suggestion */
-            suggestion: string;
+            suggestion: string | null;
             /**
              * Created At
              * Format: date-time
@@ -188,6 +193,11 @@ export interface components {
         AnalysisPayload: {
             current_period: components["schemas"]["PayloadPeriod"];
             previous_period: components["schemas"]["PayloadPeriod"];
+            weather: components["schemas"]["Weather"] | null;
+            /** Insights */
+            insights: string[];
+            /** Previous Advice Categories */
+            previous_advice_categories: ("睡眠" | "休息" | "軽い運動" | "気分転換" | "生活リズム")[];
         };
         /** AnalysisRequest */
         AnalysisRequest: {
@@ -387,6 +397,20 @@ export interface components {
             /** Symptoms */
             symptoms: components["schemas"]["SymptomCount"][];
         };
+        /** Suggestion */
+        Suggestion: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "睡眠" | "休息" | "軽い運動" | "気分転換" | "生活リズム";
+            /** Reason */
+            reason: string;
+            /** Action */
+            action: string;
+            /** Timing */
+            timing: string;
+        };
         /** SymptomCount */
         SymptomCount: {
             /** Symptom Id */
@@ -426,6 +450,22 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * Weather
+         * @description 1週間の体調を天気で表したもの（前半・後半）。
+         */
+        Weather: {
+            /**
+             * First
+             * @enum {string}
+             */
+            first: "晴れ" | "曇り" | "雨";
+            /**
+             * Second
+             * @enum {string}
+             */
+            second: "晴れ" | "曇り" | "雨";
         };
     };
     responses: never;

@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import type { Option } from '../features/records/options'
 import { useStats, type StatsDays } from '../features/stats/api'
-import { ConditionTrendChart } from '../features/stats/ConditionTrendChart'
+import { ConditionHeatmap } from '../features/stats/ConditionHeatmap'
+import { ConditionSmallCharts } from '../features/stats/ConditionSmallCharts'
 import { SleepChart } from '../features/stats/SleepChart'
 import { SymptomChart } from '../features/stats/SymptomChart'
 import { formatDate } from '../lib/datetime'
@@ -16,7 +17,7 @@ const PERIOD_OPTIONS: Option<StatsDays>[] = [
   { value: 30, label: '30日間' },
 ]
 
-/** S07 グラフ。直近7日・30日の体調推移、睡眠と体調、症状の発生頻度 */
+/** S07 グラフ。直近7日・30日の体調の一覧、体調推移、睡眠と体調、症状の発生頻度 */
 export function StatsPage() {
   const [days, setDays] = useState<StatsDays>(7)
   const stats = useStats(days)
@@ -56,8 +57,12 @@ export function StatsPage() {
           ) : (
             <>
               <div className="card chart-card">
+                <h2>体調の一覧</h2>
+                <ConditionHeatmap daily={stats.data.daily} />
+              </div>
+              <div className="card chart-card">
                 <h2>体調推移</h2>
-                <ConditionTrendChart daily={stats.data.daily} />
+                <ConditionSmallCharts daily={stats.data.daily} />
               </div>
               <div className="card chart-card">
                 <h2>睡眠と体調</h2>

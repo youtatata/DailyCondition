@@ -3,8 +3,14 @@
 from collections.abc import Sequence
 from datetime import date, timedelta
 
+from app.analysis.insights import build_insights, build_weather
 from app.models import ConditionRecord, Symptom
-from app.schemas.analysis import AnalysisPayload, PayloadDay, PayloadPeriod
+from app.schemas.analysis import (
+    AdviceCategory,
+    AnalysisPayload,
+    PayloadDay,
+    PayloadPeriod,
+)
 from app.schemas.stats import Period, StatsOut
 from app.services.stats import build_stats, period_ending
 
@@ -41,7 +47,11 @@ def _to_payload_period(stats: StatsOut) -> PayloadPeriod:
 
 
 def build_payload(
-    records: Sequence[ConditionRecord], symptoms: Sequence[Symptom], today: date
+    records: Sequence[ConditionRecord],
+    symptoms: Sequence[Symptom],
+    today: date,
+    *,
+    previous_advice_categories: Sequence[AdviceCategory] = (),
 ) -> tuple[AnalysisPayload, int]:
     """送信データと、直近7日間の記録日数を返す。"""
     current, previous = analysis_periods(today)
@@ -50,5 +60,8 @@ def build_payload(
     payload = AnalysisPayload(
         current_period=_to_payload_period(current_stats),
         previous_period=_to_payload_period(previous_stats),
+        weather=build_weather(current_stats),
+        insights=build_insights(current_stats, previous_stats),
+        previous_advice_categories=list(previous_advice_categories),
     )
     return payload, current_stats.recorded_days

@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, StrictBool, field_serializer, field_
 from app.core.dates import JST
 
 AnalysisBlockReason = Literal["ALREADY_RUN_TODAY", "INSUFFICIENT_DATA"]
+WeatherKind = Literal["晴れ", "曇り", "雨"]
+AdviceCategory = Literal["睡眠", "休息", "軽い運動", "気分転換", "生活リズム"]
 
 
 class AnalysisRequest(BaseModel):
@@ -24,13 +26,33 @@ class AnalysisRequest(BaseModel):
         return value
 
 
+class Weather(BaseModel):
+    """1週間の体調を天気で表したもの（前半・後半）。"""
+
+    first: WeatherKind
+    second: WeatherKind
+
+
+class Suggestion(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    category: AdviceCategory
+    reason: str
+    action: str
+    timing: str
+
+
 class AnalysisOut(BaseModel):
     id: UUID
     period_start: date
     period_end: date
+    headline: str | None
+    weather: Weather | None
     summary: str
     findings: list[str]
-    suggestion: str
+    suggestions: list[Suggestion]
+    # 以前の形式（提案が1文）で保存された結果にだけ入る
+    suggestion: str | None
     created_at: datetime
 
     @field_serializer("created_at")
@@ -59,6 +81,9 @@ class PayloadPeriod(BaseModel):
 class AnalysisPayload(BaseModel):
     current_period: PayloadPeriod
     previous_period: PayloadPeriod
+    weather: Weather | None
+    insights: list[str]
+    previous_advice_categories: list[AdviceCategory]
 
 
 class AnalysisStatusOut(BaseModel):

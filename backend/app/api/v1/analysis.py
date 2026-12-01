@@ -1,6 +1,7 @@
 """AI分析 API（docs/api-design.md 4-9、4-10）。"""
 
 from datetime import date, timedelta
+from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -13,6 +14,7 @@ from app.analysis.client import (
     AnalysisGenerator,
     get_analysis_generator,
 )
+from app.analysis.output import AiOutput
 from app.analysis.payload import MIN_RECORDED_DAYS, analysis_periods, build_payload
 from app.core.dates import now_jst
 from app.core.db import get_db
@@ -43,17 +45,36 @@ def _to_out(analysis: AiAnalysis) -> AnalysisOut:
         id=analysis.id,
         period_start=analysis.period_start,
         period_end=analysis.period_end,
+        headline=analysis.result.get("headline"),
+        weather=analysis.result.get("weather"),
         summary=analysis.result["summary"],
         findings=analysis.result["findings"],
-        suggestion=analysis.result["suggestion"],
+        suggestions=analysis.result.get("suggestions", []),
+        suggestion=analysis.result.get("suggestion"),
         created_at=analysis.created_at,
     )
 
 
-def _load_payload(db: Session, user_id: UUID, today: date) -> tuple[AnalysisPayload, int]:
+def _load_payload(
+    db: Session, user_id: UUID, today: date, latest: AiAnalysis | None
+) -> tuple[AnalysisPayload, int]:
     current, previous = analysis_periods(today)
     records = list_records(db, user_id, previous.start, current.end + timedelta(days=1))
-    return build_payload(records, list_symptoms(db), today)
+    suggestions = latest.result.get("suggestions", []) if latest else []
+    return build_payload(
+        records,
+        list_symptoms(db),
+        today,
+        previous_advice_categories=[item["category"] for item in suggestions],
+    )
+
+
+def _build_result(output: AiOutput, payload: AnalysisPayload) -> dict[str, Any]:
+    """保存する内容。体調天気は AI の出力ではなく、計算した値を使う。"""
+    return {
+        **output.model_dump(),
+        "weather": payload.weather.model_dump() if payload.weather else None,
+    }
 
 
 @router.get("", response_model=AnalysisStatusOut)
@@ -64,7 +85,7 @@ def get_analysis_status(
     """最新の結果・今日の実行可否・AI へ送信する内容を返す。"""
     today = now_jst().date()
     latest = get_latest_analysis(db, user_id)
-    payload, recorded_days = _load_payload(db, user_id, today)
+    payload, recorded_days = _load_payload(db, user_id, today, latest)
 
     reason = None
     if latest is not None and latest.analysis_date == today:
@@ -93,7 +114,7 @@ def run_analysis(
     if latest is not None and latest.analysis_date == today:
         raise _limit_reached()
 
-    payload, recorded_days = _load_payload(db, user_id, today)
+    payload, recorded_days = _load_payload(db, user_id, today, latest)
     if recorded_days < MIN_RECORDED_DAYS:
         raise AppError(
             422,
@@ -114,7 +135,7 @@ def run_analysis(
         user_id=user_id,
         period_start=payload.current_period.start,
         period_end=payload.current_period.end,
-        result=output.model_dump(),
+        result=_build_result(output, payload),
         model=GEMINI_MODEL,
     )
     db.add(analysis)

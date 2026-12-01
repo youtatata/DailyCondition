@@ -21,7 +21,7 @@ const LEVELS = {
   bad: { label: '悪い', color: CHART_COLORS.bad },
 } satisfies Record<string, OverallLevel>
 
-const LEGEND_ORDER = [LEVELS.good, LEVELS.normal, LEVELS.bad]
+const LEGEND_ORDER = [LEVELS.bad, LEVELS.normal, LEVELS.good]
 
 /** 記録のない日は棒も出ないため、値がない場合は「普通」として扱う */
 function levelOf(overallAvg: number | null | undefined): OverallLevel {

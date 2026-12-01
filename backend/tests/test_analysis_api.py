@@ -15,14 +15,19 @@ from app.analysis.output import AiOutput
 from app.core.dates import now_jst
 from app.main import app
 from app.models import AiAnalysis, ConditionRecord
-from app.schemas.analysis import AnalysisPayload
+from app.schemas.analysis import AnalysisPayload, Suggestion
 
 PATH = "/api/v1/analysis"
 OUTPUT = AiOutput(
+    headline="穏やかな曇り空の一週間",
     summary="全体として安定した傾向が見られます。",
     findings=["気分は安定しています。", "疲労度は横ばいです。", "睡眠時間は一定です。"],
-    suggestion="来週も同じ時間に休むことを意識してみましょう。",
+    suggestions=[
+        Suggestion(category=category, reason="根拠", action="行動", timing="夜")
+        for category in ("睡眠", "休息", "気分転換")
+    ],
 )
+LEGACY_RESULT = {"summary": "以前の要約", "findings": ["以前の気づき"], "suggestion": "以前の提案"}
 
 
 class FakeGenerator:
@@ -69,6 +74,23 @@ def _error_code(response: Any) -> str:
     return response.json()["error"]["code"]
 
 
+def _save_past_analysis(
+    db_session: Session, user_id: UUID, days_ago: int, result: dict[str, Any]
+) -> None:
+    created_at = now_jst() - timedelta(days=days_ago)
+    db_session.add(
+        AiAnalysis(
+            user_id=user_id,
+            period_start=created_at.date() - timedelta(days=6),
+            period_end=created_at.date(),
+            result=result,
+            model="test",
+            created_at=created_at,
+        )
+    )
+    db_session.flush()
+
+
 def test_status_with_insufficient_data(alice: ApiUser, generator: FakeGenerator) -> None:
     _create_records(alice, 2)
 
@@ -101,6 +123,9 @@ def test_run_saves_result_and_blocks_second_run(alice: ApiUser, generator: FakeG
     created = response.json()
     assert created["summary"] == OUTPUT.summary
     assert created["findings"] == OUTPUT.findings
+    assert created["headline"] == OUTPUT.headline
+    assert created["weather"] == {"first": "曇り", "second": "曇り"}
+    assert [item["category"] for item in created["suggestions"]] == ["睡眠", "休息", "気分転換"]
     assert created["created_at"].endswith("+09:00")
     status = alice.get(PATH).json()
     assert status["latest"]["id"] == created["id"]
@@ -190,3 +215,26 @@ def test_results_are_separated_by_user(
     assert body["latest"] is None
     assert body["recorded_days"] == 0
     assert body["reason"] == "INSUFFICIENT_DATA"
+
+
+def test_previous_advice_categories_are_sent(
+    alice: ApiUser, generator: FakeGenerator, db_session: Session, user_ids: tuple[UUID, UUID]
+) -> None:
+    _save_past_analysis(db_session, user_ids[0], 1, OUTPUT.model_dump())
+    _create_records(alice, 3)
+
+    assert alice.post(PATH, {"consent": True}).status_code == 201
+
+    assert generator.calls[0].previous_advice_categories == ["睡眠", "休息", "気分転換"]
+
+
+def test_legacy_result_is_still_shown(
+    alice: ApiUser, generator: FakeGenerator, db_session: Session, user_ids: tuple[UUID, UUID]
+) -> None:
+    _save_past_analysis(db_session, user_ids[0], 1, LEGACY_RESULT)
+
+    body = alice.get(PATH).json()
+
+    assert body["latest"]["suggestion"] == "以前の提案"
+    assert body["latest"]["suggestions"] == []
+    assert body["latest"]["headline"] is None

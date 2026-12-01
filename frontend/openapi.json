@@ -483,6 +483,27 @@
             "format": "date",
             "title": "Period End"
           },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "weather": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Weather"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "summary": {
             "type": "string",
             "title": "Summary"
@@ -494,8 +515,22 @@
             "type": "array",
             "title": "Findings"
           },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
           "suggestion": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Suggestion"
           },
           "created_at": {
@@ -509,8 +544,11 @@
           "id",
           "period_start",
           "period_end",
+          "headline",
+          "weather",
           "summary",
           "findings",
+          "suggestions",
           "suggestion",
           "created_at"
         ],
@@ -523,12 +561,46 @@
           },
           "previous_period": {
             "$ref": "#/components/schemas/PayloadPeriod"
+          },
+          "weather": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Weather"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "insights": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Insights"
+          },
+          "previous_advice_categories": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "睡眠",
+                "休息",
+                "軽い運動",
+                "気分転換",
+                "生活リズム"
+              ]
+            },
+            "type": "array",
+            "title": "Previous Advice Categories"
           }
         },
         "type": "object",
         "required": [
           "current_period",
-          "previous_period"
+          "previous_period",
+          "weather",
+          "insights",
+          "previous_advice_categories"
         ],
         "title": "AnalysisPayload"
       },
@@ -1151,6 +1223,42 @@
         ],
         "title": "StatsOut"
       },
+      "Suggestion": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "睡眠",
+              "休息",
+              "軽い運動",
+              "気分転換",
+              "生活リズム"
+            ],
+            "title": "Category"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "timing": {
+            "type": "string",
+            "title": "Timing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "reason",
+          "action",
+          "timing"
+        ],
+        "title": "Suggestion"
+      },
       "SymptomCount": {
         "properties": {
           "symptom_id": {
@@ -1262,6 +1370,35 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Weather": {
+        "properties": {
+          "first": {
+            "type": "string",
+            "enum": [
+              "晴れ",
+              "曇り",
+              "雨"
+            ],
+            "title": "First"
+          },
+          "second": {
+            "type": "string",
+            "enum": [
+              "晴れ",
+              "曇り",
+              "雨"
+            ],
+            "title": "Second"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first",
+          "second"
+        ],
+        "title": "Weather",
+        "description": "1週間の体調を天気で表したもの（前半・後半）。"
       }
     },
     "securitySchemes": {
