@@ -13,6 +13,8 @@ export const CHART_COLORS = {
   // 「良い」の緑と区別するため、他のグラフで使っていない紫系にする
   symptom: '#8a6fbf',
   grid: '#e4e7eb',
+  // 棒グラフで、押した・合わせた位置に出す背景（灰色の棒と区別できるよう薄くする）
+  cursor: '#f1f3f5',
   text: '#616e7c',
 } as const
 

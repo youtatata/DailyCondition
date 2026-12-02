@@ -24,7 +24,7 @@ export function SymptomChart({ symptoms }: { symptoms: SymptomCount[] }) {
           width={LABEL_WIDTH}
           fontSize={AXIS_FONT_SIZE}
         />
-        <Tooltip />
+        <Tooltip cursor={{ fill: CHART_COLORS.cursor }} />
         <Bar dataKey="count" name="記録回数" fill={CHART_COLORS.symptom} />
       </BarChart>
     </ResponsiveContainer>

@@ -59,6 +59,7 @@ export function SleepChart({ daily }: { daily: DailyStat[] }) {
             unit="h"
           />
           <Tooltip
+            cursor={{ fill: CHART_COLORS.cursor }}
             labelFormatter={(label) => {
               const day = findDay(daily, label)
               return `${formatDate(String(label))}　体調：${levelOf(day?.overall_avg).label}`
